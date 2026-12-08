@@ -20,7 +20,7 @@ PUNCHX unifies the native floating-assistant foundation from AssistX with the an
 - Reduced-motion-aware animation and user-controlled permissions.
 
 ## Important implementation notes
-The notification engine source has been integrated under `com.punchx.notifications` and the notification-listener service is registered in the manifest. The existing assistant UI and service remain the base. This branch is an integration build, not yet a release-certified product.
+The notification engine source has been integrated under `com.punchx.notifications` and the notification-listener service is registered in the manifest. The existing assistant UI and service remain the base. This branch is an integration build, not yet a release-certified product. Version target: 2.0.0 (version code 9). Full device-level validation remains required.
 
 Notification listener access and display-over-other-apps are special permissions that users must explicitly enable in Android Settings. Android/OEM background limits can affect overlay uptime. Notification text should not be persisted; only app label and event time may be retained for the recent-event summary. Validate that behaviour during testing.
 
