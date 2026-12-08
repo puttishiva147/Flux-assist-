@@ -1174,6 +1174,15 @@ fun MainSettingsScreen(
                 val notificationPrefs = remember { context.getSharedPreferences("pullnotify", Context.MODE_PRIVATE) }
                 var cuesEnabled by remember { mutableStateOf(notificationPrefs.getBoolean("cues_enabled", true)) }
                 var selectedCharacter by remember { mutableStateOf(notificationPrefs.getString("selected_character", "bunny") ?: "bunny") }
+                var showNotificationAppPicker by remember { mutableStateOf(false) }
+                var selectedNotificationApps by remember { mutableStateOf(notificationPrefs.getStringSet("selected_apps", emptySet())?.toSet() ?: emptySet()) }
+                val notificationApps = remember {
+                    val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    context.packageManager.queryIntentActivities(launcherIntent, 0)
+                        .filter { it.activityInfo.packageName != context.packageName }
+                        .distinctBy { it.activityInfo.packageName }
+                        .sortedBy { it.loadLabel(context.packageManager).toString().lowercase() }
+                }
                 val listenerEnabled = remember {
                     val enabled = android.provider.Settings.Secure.getString(
                         context.contentResolver,
@@ -1192,6 +1201,13 @@ fun MainSettingsScreen(
                         Spacer(Modifier.height(6.dp))
                         Text("Bring selected app notifications to life with an animated character cue. Notification message content is not stored by the cue engine.", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("NOTIFICATION SOURCES", color = refinedBlue, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                                Text("${selectedNotificationApps.size} apps selected", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
+                            }
+                            OutlinedButton(onClick = { showNotificationAppPicker = true }) { Text("Choose apps") }
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) },
@@ -1241,6 +1257,37 @@ fun MainSettingsScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text("Character: ${CharacterRegistry.find(selectedCharacter).displayName} · ${CharacterRegistry.find(selectedCharacter).style}", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
+                        if (showNotificationAppPicker) {
+                            AlertDialog(
+                                onDismissRequest = { showNotificationAppPicker = false },
+                                containerColor = graphiteCard,
+                                title = { Text("Choose notification apps", color = Color(0xFFF8FAFC)) },
+                                text = {
+                                    LazyColumn(Modifier.height(420.dp)) {
+                                        items(notificationApps) { appInfo ->
+                                            val pkg = appInfo.activityInfo.packageName
+                                            val label = appInfo.loadLabel(context.packageManager).toString()
+                                            Row(Modifier.fillMaxWidth().clickable {
+                                                val next = selectedNotificationApps.toMutableSet().apply { if (contains(pkg)) remove(pkg) else add(pkg) }.toSet()
+                                                selectedNotificationApps = next
+                                                notificationPrefs.edit().putStringSet("selected_apps", next).apply()
+                                            }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                androidx.compose.material3.Checkbox(
+                                                    checked = pkg in selectedNotificationApps,
+                                                    onCheckedChange = { checked ->
+                                                        val next = selectedNotificationApps.toMutableSet().apply { if (checked) add(pkg) else remove(pkg) }.toSet()
+                                                        selectedNotificationApps = next
+                                                        notificationPrefs.edit().putStringSet("selected_apps", next).apply()
+                                                    }
+                                                )
+                                                Text(label, color = Color(0xFFF8FAFC))
+                                            }
+                                        }
+                                    }
+                                },
+                                confirmButton = { TextButton(onClick = { showNotificationAppPicker = false }) { Text("Done", color = refinedBlue) } }
+                            )
+                        }
                         if (!listenerEnabled) {
                             Text("Notification access is not enabled yet. Android requires you to grant it in system settings.", color = Color(0xFFFBBF24), style = MaterialTheme.typography.bodySmall)
                         }
