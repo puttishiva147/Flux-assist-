@@ -1,92 +1,35 @@
-# AssistX
+# PUNCHX
 
-**A permission-aware Android floating assistant and quick-action utility.**
+**One app. Assistant + animated notifications.**
 
-AssistX is a native Android application built with Kotlin and Jetpack Compose. The project includes a configurable settings experience and a floating-ball service intended to provide quick access to supported assistant actions.
+PUNCHX unifies the native floating-assistant foundation from AssistX with the animated notification-character engine from PullNotify.
 
-> **Project status:** The Android source currently identifies the app as AssistX, version 1.5.0 (version code 8). The presence of a service or permission in the manifest is not proof that a feature works on every device. Validate overlay, camera, usage-access and background behaviour on each supported Android/OEM combination.
+## Unified source lineage
+- Floating assistant, customizable orb, radial shortcut menu, action execution, haptics, settings and accessibility foundation: [Flux-assist-](https://github.com/puttishiva147/Flux-assist-)
+- Notification listener, selected-app filtering, character registry, procedural character renderer and cue overlay: [Punchoo](https://github.com/puttishiva147/Punchoo)
 
-## Project information
+## Product scope
+- Floating assistant overlay with shape, style, size, opacity and position controls.
+- Shortcut menu layouts including radial orbit and grid-style presentation.
+- Customizable shortcut symbols and supported Android system actions.
+- Accessibility-backed Back, Home, Recents, Screenshot and Lock actions where Android permits.
+- Notification listener gated by Android's explicit notification-access settings.
+- Selected-app filtering and animated character cues.
+- Character pull animation states: idle, enter, grab, pull, struggle, success and release.
+- Cue overlay permission and notification click-through handling.
+- Reduced-motion-aware animation and user-controlled permissions.
 
-| Field | Value |
-|---|---|
-| Application ID | `com.aistudio.assistx.fkrq` |
-| Version | `1.5.0` (version code `8`) |
-| Minimum Android | Android 7.0 (API 24) |
-| Target SDK | API 36 |
-| Primary language | Kotlin |
-| UI | Jetpack Compose / Material 3 |
-| Repository | [puttishiva147/Flux-assist-](https://github.com/puttishiva147/Flux-assist-) |
-| Gradle root project | `AssistX` |
-| Default branch | `main` |
+## Important implementation notes
+The notification engine source has been integrated under `com.punchx.notifications` and the notification-listener service is registered in the manifest. The existing assistant UI and service remain the base. This branch is an integration build, not yet a release-certified product.
 
-## Current source areas
-
-- Main settings screen and ViewModel-backed settings state.
-- Light, dark and system theme selection.
-- Floating assistant ball implemented through an Android service.
-- Notification permission request and permission-state refresh.
-- Camera and usage-access capabilities declared for supported workflows.
-- Foreground-service and boot-related integration declared in the Android manifest.
-
-Consult the current source before assuming additional behaviour is available. This README intentionally does not describe unverified features as complete.
-
-## Technology
-
-- Kotlin
-- Android SDK
-- Jetpack Compose / Material 3
-- AndroidX Activity and lifecycle
-- Kotlin Coroutines
-- Room / DataStore dependencies
-- Firebase and Google Services Gradle integration
-- Roborazzi and Android test dependencies
-
-The version catalogue in `gradle/libs.versions.toml` and `app/build.gradle.kts` are authoritative.
+Notification listener access and display-over-other-apps are special permissions that users must explicitly enable in Android Settings. Android/OEM background limits can affect overlay uptime. Notification text should not be persisted; only app label and event time may be retained for the recent-event summary. Validate that behaviour during testing.
 
 ## Build
-
-1. Open the repository in Android Studio.
-2. Install the Android SDK required by the project (API 36).
-3. Sync Gradle.
-4. Build the debug APK:
-
+Use Android Studio with Android SDK 36:
 ```bash
 ./gradlew assembleDebug
-```
-
-Run unit tests:
-
-```bash
 ./gradlew testDebugUnitTest
 ```
 
-The debug APK is normally written under `app/build/outputs/apk/debug/`.
-
-## Permissions and safety
-
-Depending on the feature used, Android may request notification, overlay, camera, usage-access, foreground-service or boot permissions. Some are special app access settings rather than ordinary runtime permissions.
-
-- Request permissions only when their related feature is used.
-- Explain why each permission is needed.
-- Keep the floating control dismissible and user-controlled.
-- Do not imply that overlays or background services are guaranteed to remain active; Android and OEM battery policies can stop or restrict them.
-
-## Security
-
-- Never commit API keys, Firebase private keys, signing keystores or passwords.
-- Store secrets in local, ignored configuration or GitHub Actions secrets.
-- Review exported components and service permissions before release.
-- A debug APK is for testing and is not a production-signed distribution.
-
-## Credits
-
-**Project owner and creator:** Shiva Putti  
-**GitHub:** [@puttishiva147](https://github.com/puttishiva147)  
-**Project:** AssistX (repository: Flux-assist-)
-
-Third-party libraries and Android platform components retain their respective authorship and licence terms. See dependency metadata and upstream project licences.
-
----
-
-_Last documentation review: 15 November 2026. This is a documentation review date, not the repository creation date or last source-code update._
+## Branch
+Current rebuild branch: `punchx-full-rebuild`
