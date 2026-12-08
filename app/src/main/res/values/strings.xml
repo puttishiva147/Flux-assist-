@@ -1,5 +1,7 @@
 <resources>
-    <string name="app_name">AssistX</string>
+    <string name="app_name">PUNCHX</string>
+    <string name="app_tagline">One app. Assistant + animated notifications.</string>
+    <string name="notification_listener_label">PUNCHX notification access</string>
     <string name="app_tagline">Assistive Floating Ball</string>
 
     <!-- Permissions and Descriptions -->
