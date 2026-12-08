@@ -10,6 +10,7 @@ plugins {
 }
 
 android {
+  // PUNCHX unified AssistX + PullNotify product line.
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
