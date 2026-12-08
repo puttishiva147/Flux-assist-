@@ -3,7 +3,7 @@ name: Build AssistX Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, punchx-full-rebuild]
     paths:
       - 'app/**'
       - 'gradle/**'
@@ -42,7 +42,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AssistX-debug-apk
+          name: PUNCHX-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -50,7 +50,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: appkart-latest
-          name: AssistX — Latest APK
+          name: PUNCHX — Latest APK
           body: |
             Latest debug APK built from the repository source.
             This is a debug-signed build, not a production-signed release.
