@@ -101,6 +101,8 @@ import com.example.ui.dialogs.IconCustomizationDialog
 import com.example.data.models.ShortcutIconRegistry
 import com.example.ui.viewmodel.AssistXViewModel
 import com.example.utils.AppHelper
+import com.punchx.notifications.CharacterRegistry
+import com.punchx.notifications.CueOverlay
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -1167,9 +1169,88 @@ fun MainSettingsScreen(
                 }
             }
 
-            // 12. ABOUT & VERSION
+            // 12. PUNCHX ANIMATED NOTIFICATIONS
             item {
-                SectionHeader(title = "ABOUT ASSISTX")
+                val notificationPrefs = remember { context.getSharedPreferences("pullnotify", Context.MODE_PRIVATE) }
+                var cuesEnabled by remember { mutableStateOf(notificationPrefs.getBoolean("cues_enabled", true)) }
+                var selectedCharacter by remember { mutableStateOf(notificationPrefs.getString("selected_character", "bunny") ?: "bunny") }
+                val listenerEnabled = remember {
+                    val enabled = android.provider.Settings.Secure.getString(
+                        context.contentResolver,
+                        "enabled_notification_listeners"
+                    ).orEmpty()
+                    enabled.contains(context.packageName)
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth().testTag("punchx_notifications_card"),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = graphiteCard),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, graphiteBorder)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text("PUNCHX ANIMATED NOTIFICATIONS", color = refinedBlue, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                        Spacer(Modifier.height(6.dp))
+                        Text("Bring selected app notifications to life with an animated character cue. Notification message content is not stored by the cue engine.", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { context.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) },
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = refinedBlue)
+                            ) { Text(if (listenerEnabled) "Manage access" else "Enable notification access") }
+                            OutlinedButton(
+                                onClick = {
+                                    if (!Settings.canDrawOverlays(context)) {
+                                        context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                                    } else {
+                                        CueOverlay.show(context, "PUNCHX", "A little ping · Preview", null)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) { Text(if (Settings.canDrawOverlays(context)) "Preview cue" else "Allow overlay") }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Animated notification cues", color = Color(0xFFF8FAFC), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+                                Text("Show character animations for selected apps", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
+                            }
+                            Switch(checked = cuesEnabled, onCheckedChange = {
+                                cuesEnabled = it
+                                notificationPrefs.edit().putBoolean("cues_enabled", it).apply()
+                            })
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text("CHOOSE YOUR CHARACTER", color = refinedBlue, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(CharacterRegistry.all) { character ->
+                                FilterChip(
+                                    selected = selectedCharacter == character.id,
+                                    onClick = {
+                                        selectedCharacter = character.id
+                                        notificationPrefs.edit().putString("selected_character", character.id).apply()
+                                    },
+                                    label = { Text(character.displayName) },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = refinedBlue.copy(alpha = 0.25f),
+                                        selectedLabelColor = Color(0xFFF8FAFC)
+                                    )
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text("Character: ${CharacterRegistry.find(selectedCharacter).displayName} · ${CharacterRegistry.find(selectedCharacter).style}", color = Color(0xFF94A3B8), style = MaterialTheme.typography.bodySmall)
+                        if (!listenerEnabled) {
+                            Text("Notification access is not enabled yet. Android requires you to grant it in system settings.", color = Color(0xFFFBBF24), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+
+            // 13. ABOUT & VERSION
+            item {
+                SectionHeader(title = "ABOUT PUNCHX")
             }
 
             item {
@@ -1193,12 +1274,12 @@ fun MainSettingsScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = "AssistX System Utility",
+                                    text = "PUNCHX Interaction Layer",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = Color(0xFFF8FAFC)
                                 )
                                 Text(
-                                    text = "Version 1.5.0 • Build 8",
+                                    text = "PUNCHX unified build • Integration preview",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = refinedBlue
                                 )
