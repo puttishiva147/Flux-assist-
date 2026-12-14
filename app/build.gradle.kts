@@ -139,3 +139,4 @@ dependencies {
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
 }
+// Build audit refresh: rebuild the PUNCHX combined-app branch for APK verification.
