@@ -60,3 +60,4 @@ jobs:
           overwrite_files: true
           files: |
             app/build/outputs/apk/debug/*.apk
+# Build audit refresh: rebuild the current default-branch source for APK verification.
