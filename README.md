@@ -90,3 +90,11 @@ Third-party libraries and Android platform components retain their respective au
 ---
 
 _Last documentation review: 15 November 2026. This is a documentation review date, not the repository creation date or last source-code update._
+
+---
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/puttishiva147/AppKart/main/assets/stg-wordmark.svg" alt="Shiva Technologies Group (STG) official wordmark" width="360" />
+  <p><strong>Developed &amp; Maintained by Shiva Technologies Group (STG)</strong></p>
+  <p>This project is part of the STG product portfolio. Its product identity, technical scope, licence, and third-party attributions remain as documented above.</p>
+</div>
