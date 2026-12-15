@@ -1,9 +1,5 @@
 # AssistX
 
-<p align="center">
-  <a href="https://shiva-technologies-group.vercel.app/"><img src="https://img.shields.io/badge/Explore%20STG-Official%20Website-C9A96E?style=for-the-badge&labelColor=111111" alt="Explore Shiva Technologies Group" /></a>
-</p>
-
 **A permission-aware Android floating assistant and quick-action utility.**
 
 AssistX is a native Android application built with Kotlin and Jetpack Compose. The project includes a configurable settings experience and a floating-ball service intended to provide quick access to supported assistant actions.
